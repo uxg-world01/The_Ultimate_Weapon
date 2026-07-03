@@ -1,0 +1,76 @@
+//@version=6
+indicator("The Ultimate Weapon", overlay=true)
+
+// Inputs
+len = input.int(20, "Pivot Length")
+htf = input.timeframe("60", "Higher TF")
+
+
+showLTF = input.bool(true, "Show LTF Zone")
+showHTF = input.bool(true, "Show HTF Zone")
+
+autoDelete = input.bool(false, "Auto Delete Old Zone")
+onlyStrong = input.bool(false, "Only Strongest Zone")
+
+
+// Body
+bodyHigh = math.max(open, close)
+bodyLow = math.min(open, close)
+
+// Pivot
+ph = ta.pivothigh(high, len, len)
+pl = ta.pivotlow(low, len, len)
+
+
+// ===== ZONE STORAGE =====
+var box lastLTFRes = na
+var box lastLTFSup = na
+var box lastHTFRes = na
+var box lastHTFSup = na
+
+// ===== HTF =====
+htfHigh = request.security(syminfo.tickerid, htf, high)
+htfLow = request.security(syminfo.tickerid, htf, low)
+htfOpen = request.security(syminfo.tickerid, htf, open)
+htfClose = request.security(syminfo.tickerid, htf, close)
+
+htfBodyHigh = math.max(htfOpen, htfClose)
+htfBodyLow = math.min(htfOpen, htfClose)
+
+htfPH = request.security(syminfo.tickerid, htf, ta.pivothigh(high, len, len))
+htfPL = request.security(syminfo.tickerid, htf, ta.pivotlow(low, len, len))
+
+ltfColor = color.new(color.gray, 80)
+htfColor = color.new(color.orange, 75)
+
+// ===== LTF ZONE =====
+if showLTF
+    if not na(ph)
+        if autoDelete or onlyStrong
+            box.delete(lastLTFRes)
+
+        lastLTFRes := box.new(bar_index-len, high[len], bar_index+25, bodyHigh[len],
+         bgcolor=ltfColor, border_color=color.gray)
+
+    if not na(pl)
+        if autoDelete or onlyStrong
+            box.delete(lastLTFSup)
+
+        lastLTFSup := box.new(bar_index-len, bodyLow[len], bar_index+25, low[len],
+         bgcolor=ltfColor, border_color=color.gray)
+
+// ===== HTF ZONE =====
+if showHTF
+    if not na(htfPH)
+        if autoDelete or onlyStrong
+            box.delete(lastHTFRes)
+
+        lastHTFRes := box.new(bar_index-len, htfHigh, bar_index+40, htfBodyHigh,
+         bgcolor=htfColor, border_color=color.orange)
+
+    if not na(htfPL)
+        if autoDelete or onlyStrong
+            box.delete(lastHTFSup)
+
+        lastHTFSup := box.new(bar_index-len, htfBodyLow, bar_index+40, htfLow,
+         bgcolor=htfColor, border_color=color.orange)
